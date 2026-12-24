@@ -25,7 +25,7 @@
   "homepage": "https://github.com/logue/vue-markdown-wasm",
   "repository": {
     "type": "git",
-    "url": "git@github.com:logue/vue-markdown-wasm.git"
+    "url": "git+https://github.com/logue/vue-markdown-wasm.git"
   },
   "bugs": {
     "url": "https://github.com/logue/vue-markdown-wasm/issues"
