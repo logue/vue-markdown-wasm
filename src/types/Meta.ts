@@ -1,13 +1,12 @@
-/** Meta information */
+/** Build information meta data */
 export type Meta = {
   /** Version */
   version: string;
-  /** Build Date */
+  /** Build date */
   date: string;
 };
 
-/** Meta information, injected at build time */
 export const Meta: Meta = {
-  version: __APP_VERSION__,
-  date: __BUILD_DATE__,
+  version: import.meta.env.APP_VERSION,
+  date: import.meta.env.BUILD_DATE
 };

@@ -1,8 +1,50 @@
-allowBuilds:
-  "@parcel/watcher": true
-  vue-demi: true
-overrides:
-  elliptic: ">=6.6.1"
+lockfile:
+  format: v13
+
 # Do not enforce minimum release age for dependencies.
 # Version selection is delegated to package.json constraints.
 minimumReleaseAge: 0
+
+allowBuilds:
+  '@carbon/colors': true
+  '@carbon/feature-flags': false
+  '@carbon/grid': true
+  '@carbon/icon-helpers': true
+  '@carbon/icons': true
+  '@carbon/layout': false
+  '@carbon/motion': false
+  '@carbon/styles': true
+  '@carbon/themes': true
+  '@carbon/type': true
+  '@carbon/utilities': true
+  '@carbon/web-components': true
+  '@ibm/plex': false
+  '@ibm/plex-mono': true
+  '@ibm/plex-sans': true
+  '@ibm/plex-sans-arabic': false
+  '@ibm/plex-sans-devanagari': false
+  '@ibm/plex-sans-hebrew': false
+  '@ibm/plex-sans-thai': false
+  '@ibm/plex-sans-thai-looped': false
+  '@ibm/plex-serif': false
+  '@parcel/watcher': true
+
+overrides:
+  elliptic: '>=6.6.1'
+  lodash: '>=4.18.1'
+  parse5: '>=8.1.1'
+  minimatch: '>=11.0.23'
+  glob: '>=15.0.12'
+
+# If you use rust, comment out bellow:
+# cargo:
+#  enabled: true
+
+# Agent skills
+permissions:
+  '@rspress/core':
+    skills: [rspress-best-practices, rspress-description-generator, rspress-docs-generator]
+  rstack:
+    skills: true
+  taze:
+    skills: true

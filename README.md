@@ -1,7 +1,7 @@
 # vue-markdown-wasm
 
 <p align="center">
-<img src="./src-docs/assets/logo.png" alt="logo" width="300" height="300" />
+  <img src="./src-docs/public/logo.png" alt="logo" width="300" height="300" />
 </p>
 
 [![jsdelivr CDN](https://data.jsdelivr.com/v1/package/npm/vue-markdown-wasm/badge)](https://www.jsdelivr.com/package/npm/vue-markdown-wasm)
@@ -9,90 +9,79 @@
 [![Open in unpkg](https://img.shields.io/badge/Open%20in-unpkg-blue)](https://uiwjs.github.io/npm-unpkg/#/pkg/vue-markdown-wasm/file/README.md)
 [![npm version](https://img.shields.io/npm/v/vue-markdown-wasm.svg)](https://www.npmjs.com/package/vue-markdown-wasm)
 [![Open in Gitpod](https://shields.io/badge/Open%20in-Gitpod-green?logo=Gitpod)](https://gitpod.io/#https://github.com/logue/vue-markdown-wasm)
-[![Twitter Follow](https://img.shields.io/twitter/follow/logue256?style=plastic)](https://twitter.com/logue256)
+[![X Follow](https://img.shields.io/twitter/follow/logue256?style=plastic)](https://x.com/logue256)
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/logue?label=Sponsor&logo=github&color=ea4aaa)](https://github.com/sponsors/logue)
 
-Vue2 and 3 component for [markdown-wasm](https://github.com/logue/markdown-wasm/).
+A component for rendering Markdown with [markdown-wasm](https://github.com/logue/markdown-wasm) in Vue. Requires Vue 3.5 or later.
 
-## Usage
+**📖 Documentation: <https://logue.dev/vue-markdown-wasm/>**
+([English](https://logue.dev/vue-markdown-wasm/) | [日本語](https://logue.dev/vue-markdown-wasm/ja/) | [简体中文](https://logue.dev/vue-markdown-wasm/zh/))
+
+## Installation
+
+```sh
+pnpm add vue-markdown-wasm @logue/markdown-wasm
+```
+
+## Quick Start
 
 ```vue
-<script setup>
-import VueMarkdown from 'vue-markdown-wasm';
+<script lang="ts" setup>
+  import { ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
 
-/** Demo text */
-const input = ref(`# The quick brown fox jumps over the lazy dog.
-
-[Lorem ipsum](https://www.lipsum.com/) dolor sit amet, **consectetur** adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`);
+  const source = ref('# Hello\n\nThis is **Markdown**.');
 </script>
 
 <template>
-  <vue-markdown v-model="input" />
+  <vue-markdown v-model="source" />
 </template>
 ```
 
-See [Vue Markdown Wasm Live Preview](https://logue.dev/vue-markdown-wasm/) and [source code](./src-docs/DemoPage.vue).
+Props, parser flags, events, Nuxt and more are covered in the [documentation](https://logue.dev/vue-markdown-wasm/).
 
-Nuxt usage see [NUXT.md](./NUXT.md).
+> [!WARNING]
+> The generated HTML is not sanitized. See [Untrusted input](https://logue.dev/vue-markdown-wasm/guide/usage#untrusted-input) before rendering text written by users.
 
-### CDN Usage
+## Using from a CDN (jsDelivr)
 
-Load markdown-wasm and vue-demi separately. Please change the version accordingly.
+Load the ESM files through an [import map](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/script/type/importmap):
 
 ```html
-<!-- Vue core -->
-<script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/vue-demi@0.14.5/lib/index.iife.min.js"></script>
-<!-- Markdown wasm -->
-<script src="https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1.4.12/dist/markdown.iife.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/vue-markdown-wasm@0.3.12/dist/index.iife.min.js"></script>
-<script>
-  const { createApp } = Vue;
-  app.component(VueMarkdown).mount('#app');
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1/dist/markdown.es.js",
+      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@1/dist/index.es.js"
+    }
+  }
+</script>
+
+<div id="app">
+  <vue-markdown v-model="source"></vue-markdown>
+</div>
+
+<script type="module">
+  import { createApp, ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
+
+  createApp({
+    components: { VueMarkdown },
+    setup: () => ({ source: ref('# Hello') })
+  }).mount('#app');
 </script>
 ```
 
-## Props
+The `*.umd.js` file is for CommonJS / AMD loaders and cannot be used from a plain `<script>` tag.
 
-| Props           | Type                  | Default            | Information                                                                                                                 |
-| --------------- | --------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `tag`           | `string`              | article            | Markdown wasm wrapping tag. Default is `article` because it may contain `h1` and `h2` tags.                                 |
-| `parse-flags`   | `ParseFlags`          | ParseFlags.DEFAULT | Flags that customize Markdown parsin                                                                                        |
-| `format`        | `<'html' \| 'xhtml'>` | xhtml              | Select output format                                                                                                        |
-| `bytes`         | `boolean`             | false              | result as a Uint8Array                                                                                                      |
-| `allow-js-uri`  | `boolean`             | false              | Allow "javascript:" in links                                                                                                |
-| `on-code-block` | `Function`            | undefined          | Optional callback which if provided is called for each code block. langname holds the "language tag", if any, of the block. |
+## Links
 
-### ParseFlags
+- [Documentation](https://logue.dev/vue-markdown-wasm/)
+- [Demo](https://logue.dev/vue-markdown-wasm/demo/)
+- [CHANGELOG](./CHANGELOG.md)
 
-| Flags                         | Description                                              |
-| ----------------------------- | -------------------------------------------------------- |
-| `COLLAPSE_WHITESPACE`         | In TEXT, collapse non-trivial whitespace into single ' ' |
-| `LATEX_MATH_SPANS`            | Enable $ and $$ containing LaTeX equations.              |
-| `NO_HTML_BLOCKS`              | Disable raw HTML blocks.                                 |
-| `NO_HTML_SPANS`               | Disable raw HTML (inline).                               |
-| `NO_INDENTED_CODE_BLOCKS`     | Disable indented code blocks. (Only fenced code works.)  |
-| `PERMISSIVE_ATX_HEADERS`      | Do not require space in ATX headers ( ###header )        |
-| `PERMISSIVE_EMAIL_AUTO_LINKS` | Recognize e-mails as links even without \<...\>          |
-| `PERMISSIVE_URL_AUTO_LINKS`   | Recognize URLs as links even without <...>               |
-| `PERMISSIVE_WWW_AUTOLINKS`    | Enable WWW autolinks (without proto; just 'www.')        |
-| `STRIKETHROUGH`               | Enable strikethrough extension.                          |
-| `TABLES`                      | Enable tables extension.                                 |
-| `TASK_LISTS`                  | Enable task list extension.                              |
-| `WIKI_LINKS`                  | Enable wiki links extension.                             |
-| `UNDERLINE`                   | Enable underline extension (disables '\_' for emphasis)  |
+## License
 
-- `DEFAULT` flag is shorthand for `COLLAPSE_WHITESPACE | PERMISSIVE_ATX_HEADERS | PERMISSIVE_URL_AUTO_LINKS | STRIKETHROUGH | TABLES | TASK_LISTS`
-- `NO_HTML` flag is shorthand for `NO_HTML_BLOCKS | NO_HTML_SPANS`
-
-## Emits
-
-| Emits     | Type                   | Description                      |
-| --------- | ---------------------- | -------------------------------- |
-| `@render` | `string \| Uint8Array` | When markdown to html converted. |
-
-## LICENSE
-
-©2022-2025 by Logue. Licensed under the [MIT License](LICENSE).
+©2022-2026 by Logue.
+Licensed under the [MIT License](LICENSE).

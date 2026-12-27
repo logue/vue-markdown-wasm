@@ -1,56 +1,55 @@
-# Testing Documentation
+# Testing Guide
 
-## Running Tests
+このプロジェクトは [Rstest](https://rstest.rs/) を使用してテストを行っています。設定は `rstack.config.ts` の `define.test` にあります。
 
-This project uses [Vitest](https://vitest.dev/) for unit testing.
-
-### Available Commands
+## テストの実行
 
 ```bash
-# Run tests in watch mode
-pnpm test
+# 全テストを 1 回実行
+pnpm run test
 
-# Run tests once
-pnpm test:run
-
-# Run tests with coverage report
-pnpm test:coverage
+# ウォッチモードでテストを実行(開発時に便利)
+pnpm run test:watch
 ```
 
-### Test Structure
+## テストの構成
 
-- `test/VueMarkdown.test.ts` - Main component tests
-- `test/nuxt.test.ts` - Nuxt.js plugin tests
-- `test/Meta.test.ts` - Meta information tests
-- `test/install.test.ts` - Install function tests
-- `test/h-demi.test.ts` - Helper function tests
-- `test/integration.test.ts` - Integration tests
-- `test/setup.ts` - Test environment setup
+テストは対象のソースと同じ階層の `__tests__/` に置きます。
 
-### Test Coverage
+- **`VueMarkdown.spec.ts`**: レンダリング、props とパーサーのオプションの対応、`render` イベント
+- **`VueMarkdown.ssr.spec.ts`**: DOM のない Node 環境でのレンダリング
+- **`install.spec.ts`**: グローバル登録と `Meta`
+- **`nuxt.spec.ts`**: Nuxt プラグイン
+- **`setup.ts`**: 全テスト共通の準備と後片付け
 
-The test suite covers:
+## モック
 
-- ✅ Component rendering and props
-- ✅ SSR (Server-Side Rendering) support
-- ✅ Event emission
-- ✅ Markdown parsing integration
-- ✅ Nuxt.js plugin functionality
-- ✅ Vue 2 & 3 compatibility helpers
-- ✅ Installation and meta information
+- **`@logue/markdown-wasm`**: `setup.ts` でモックしています。Node 上では WebAssembly を読み込めないため、実際の変換結果はデモ(`pnpm run dev`)で確認してください。
 
-### Mocking
+## テストの追加
 
-Tests use mocked versions of:
+新しい機能を追加する場合は、対応するテストも追加してください。
 
-- `@logue/markdown-wasm` - For markdown parsing
-- Browser environment (`globalThis.window`) - For SSR testing
-- Nuxt.js APIs - For plugin testing
+```typescript
+import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it } from 'rstack/test';
 
-### Configuration
+import VueMarkdown from '@/index';
 
-Test configuration is managed in:
+describe('New Feature', () => {
+  it('should work correctly', async () => {
+    const wrapper = mount(VueMarkdown, { props: { modelValue: 'test' } });
+    // WebAssembly の読み込みとレンダリングを待つ
+    await flushPromises();
 
-- `vitest.config.ts` - Main Vitest configuration
-- `tsconfig.vitest.json` - TypeScript configuration for tests
-- `test/setup.ts` - Global test setup and mocks
+    expect(wrapper.html()).toContain('test');
+    wrapper.unmount();
+  });
+});
+```
+
+## 参考リンク
+
+- [Rstest Documentation](https://rstest.rs/)
+- [Vue Test Utils](https://test-utils.vuejs.org/)
+- [Happy DOM](https://github.com/capricorn86/happy-dom)

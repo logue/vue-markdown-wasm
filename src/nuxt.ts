@@ -1,23 +1,19 @@
-// @ts-expect-error - Only available in Nuxt environment
-import { defineNuxtPlugin } from '#app';
-import VueMarkdown, { install } from '@/index';
+import type { App } from 'vue';
 
-type NuxtAppLike = {
-  vueApp: {
-    component: (name: string, component: unknown) => void;
-  };
-};
+import { install } from '@/index';
 
 /**
- * Nuxt plugin for vue-markdown-wasm
- * Automatically registers the VueMarkdown component globally
+ * Nuxt plugin for vue-markdown-wasm.
+ * Registers the VueMarkdown component globally.
+ *
+ * This is a plain function, because importing `#app` from a package in `node_modules`
+ * fails on the Nuxt server unless the package is listed in `build.transpile`.
+ *
+ * @example
+ * export default defineNuxtPlugin(nuxtApp => VueMarkdownPlugin(nuxtApp));
+ *
+ * @param nuxtApp - Nuxt application instance.
  */
-export default defineNuxtPlugin((nuxtApp: NuxtAppLike) => {
-  // Use install function for Vue 3
-  if ('app' in nuxtApp.vueApp) {
-    install(nuxtApp.vueApp);
-  } else {
-    // Register component directly for Vue 2
-    nuxtApp.vueApp.component('VueMarkdown', VueMarkdown);
-  }
-});
+export default function nuxtPlugin(nuxtApp: { vueApp: App }): void {
+  install(nuxtApp.vueApp);
+}
