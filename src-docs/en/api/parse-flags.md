@@ -24,7 +24,6 @@ Import `ParseFlags` from `@logue/markdown-wasm` and pass a combination to the [`
 | `LATEX_MATH_SPANS`            | Enables `$` and `$$` containing LaTeX equations.              |
 | `WIKI_LINKS`                  | Enables wiki links.                                           |
 | `UNDERLINE`                   | Enables underline. `_` no longer means emphasis.              |
-| `HARD_SOFT_BREAKS`            | Treats all soft line breaks as hard breaks.                   |
 
 ## Combinations
 

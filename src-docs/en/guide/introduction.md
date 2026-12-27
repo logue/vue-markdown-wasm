@@ -16,11 +16,12 @@ description: What vue-markdown-wasm is, which environments it supports, and what
 
 ## Supported environments
 
-| Environment   | Version                          |
-| ------------- | -------------------------------- |
-| Vue           | `^3.5.0`                         |
-| markdown-wasm | `@logue/markdown-wasm` `>=1.6.1` |
-| Output        | ESM (default) and UMD build      |
+| Environment    | Version                         |
+| -------------- | ------------------------------- |
+| Vue            | `^3.5.0`                        |
+| markdown-wasm  | `@logue/markdown-wasm` `^2.0.0` |
+| Vite (if used) | `>=8.0.0`                       |
+| Output         | ESM (default) and UMD build     |
 
 `vue` and `@logue/markdown-wasm` are peer dependencies.
 

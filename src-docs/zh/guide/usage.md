@@ -25,25 +25,18 @@ description: 介绍如何选择 Markdown 语法、自定义代码块以及处理
 
 ## 自定义代码块
 
-每个代码块都会调用 `on-code-block`。返回的字符串会**不经转义**直接插入 HTML。返回 `null` 则使用默认输出：
+每个代码块都会调用 每个代码块都会调用 `on-code-block`，并传入语言和代码。返回的字符串会**不经转义**直接替换 `<pre><code>` 的内容，因此如果返回代码中的原文，请自行转义。返回 `null` 则使用默认输出。下面的示例使用 [highlight.js](https://highlightjs.org/)：
 
 ````vue
 <script lang="ts" setup>
+  import hljs from 'highlight.js/lib/common';
   import { ref } from 'vue';
   import VueMarkdown from 'vue-markdown-wasm';
 
-  const source = ref('```mermaid\ngraph TD; A-->B;\n```');
+  const source = ref('```js\nconst answer = 42;\n```');
 
-  const escapeHtml = (text: string): string =>
-    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-
-  const onCodeBlock = (language: string, body: string | Uint8Array): string | null => {
-    if (language !== 'mermaid') {
-      return null;
-    }
-    const text = typeof body === 'string' ? body : new TextDecoder().decode(body);
-    return `<div class="mermaid">${escapeHtml(text)}</div>`;
-  };
+  const onCodeBlock = (language: string, body: string | Uint8Array): string | null =>
+    hljs.getLanguage(language) ? hljs.highlight(String(body), { language }).value : null;
 </script>
 
 <template>

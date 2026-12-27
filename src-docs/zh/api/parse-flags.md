@@ -24,7 +24,6 @@ description: 用于开启或关闭 Markdown 语法的 ParseFlags 及预定义组
 | `LATEX_MATH_SPANS`            | 启用 `$` 和 `$$` 包裹的 LaTeX 公式。          |
 | `WIKI_LINKS`                  | 启用 Wiki 链接。                              |
 | `UNDERLINE`                   | 启用下划线，`_` 不再表示强调。                |
-| `HARD_SOFT_BREAKS`            | 将所有软换行视为硬换行。                      |
 
 ## 组合
 

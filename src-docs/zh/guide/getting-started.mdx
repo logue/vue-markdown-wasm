@@ -31,6 +31,30 @@ import { CdnLabel } from '../../components/CdnLabel.tsx';
 
 HTML 会渲染在 `<article class="vue-markdown">` 元素中。组件不包含任何样式，如有需要，请使用 [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) 等样式表。
 
+## 打包工具
+
+markdown-wasm 的 WebAssembly 二进制是独立的文件。Rspack、Rsbuild、webpack 5 以及 Vite 8 或更高版本无需额外设置即可输出该文件。不支持 Vite 7 及更早版本。
+
+例如，使用 [Rstack](https://rstack.rs/) 构建 Vue 应用时，只需要 Vue 插件：
+
+<PackageManagerTabs command="install -D rstack @rsbuild/plugin-vue" />
+
+```ts filename="rstack.config.ts"
+import { pluginVue } from '@rsbuild/plugin-vue';
+import { define } from 'rstack';
+
+define.app({
+  plugins: [pluginVue()],
+  source: {
+    entry: {
+      index: './src/index.ts'
+    }
+  }
+});
+```
+
+如果站点设置了 Content Security Policy，`script-src` 必须包含 `'wasm-unsafe-eval'`。详情请参阅 markdown-wasm 的[打包说明](https://logue.dev/markdown-wasm/zh/guide/bundling)。
+
 ## 全局注册
 
 包中导出的 `install` 函数会将组件注册为 `VueMarkdown`：
@@ -67,8 +91,8 @@ createApp(App).use(VueMarkdown).mount('#app');
   {
     "imports": {
       "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
-      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1/dist/markdown.es.js",
-      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@1/dist/index.es.js"
+      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@2/dist/index.es.js",
+      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@2/dist/index.es.js"
     }
   }
 </script>
@@ -82,8 +106,8 @@ createApp(App).use(VueMarkdown).mount('#app');
   {
     "imports": {
       "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
-      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@1/dist/markdown.es.js",
-      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@1/dist/index.es.js"
+      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@2/dist/index.es.js",
+      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@2/dist/index.es.js"
     }
   }
 </script>

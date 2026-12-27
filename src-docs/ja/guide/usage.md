@@ -25,25 +25,18 @@ description: Markdown の構文の選び方、コードブロックのカスタ�
 
 ## コードブロックをカスタマイズする
 
-`on-code-block` はコードブロックごとに呼び出されます。返した文字列は**エスケープされずに** HTML へ挿入されます。`null` を返すと標準の出力になります。
+`on-code-block` は、コードブロックごとに言語とコードを受け取って呼び出されます。返した文字列は**エスケープされずに** `<pre><code>` の中身と置き換わるので、コードの一部をそのまま返す場合は自分でエスケープしてください。`null` を返すと標準の出力になります。次の例では [highlight.js](https://highlightjs.org/) を使っています。
 
 ````vue
 <script lang="ts" setup>
+  import hljs from 'highlight.js/lib/common';
   import { ref } from 'vue';
   import VueMarkdown from 'vue-markdown-wasm';
 
-  const source = ref('```mermaid\ngraph TD; A-->B;\n```');
+  const source = ref('```js\nconst answer = 42;\n```');
 
-  const escapeHtml = (text: string): string =>
-    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-
-  const onCodeBlock = (language: string, body: string | Uint8Array): string | null => {
-    if (language !== 'mermaid') {
-      return null;
-    }
-    const text = typeof body === 'string' ? body : new TextDecoder().decode(body);
-    return `<div class="mermaid">${escapeHtml(text)}</div>`;
-  };
+  const onCodeBlock = (language: string, body: string | Uint8Array): string | null =>
+    hljs.getLanguage(language) ? hljs.highlight(String(body), { language }).value : null;
 </script>
 
 <template>

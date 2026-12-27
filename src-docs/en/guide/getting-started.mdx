@@ -31,6 +31,30 @@ Install the component together with `@logue/markdown-wasm`:
 
 The HTML is rendered inside an `<article class="vue-markdown">` element. The component does not include any styles; use a stylesheet such as [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) if you need one.
 
+## Bundlers
+
+The WebAssembly binary of markdown-wasm is a separate file. Rspack, Rsbuild, webpack 5, and Vite 8 or later emit it without extra settings. Vite 7 and earlier are not supported.
+
+For example, a Vue application built with [Rstack](https://rstack.rs/) only needs the Vue plugin:
+
+<PackageManagerTabs command="install -D rstack @rsbuild/plugin-vue" />
+
+```ts filename="rstack.config.ts"
+import { pluginVue } from '@rsbuild/plugin-vue';
+import { define } from 'rstack';
+
+define.app({
+  plugins: [pluginVue()],
+  source: {
+    entry: {
+      index: './src/index.ts'
+    }
+  }
+});
+```
+
+If your site sets a Content Security Policy, `script-src` must include `'wasm-unsafe-eval'`. See [Bundling](https://logue.dev/markdown-wasm/guide/bundling) of markdown-wasm for details.
+
 ## Global registration
 
 The package exports an `install` function that registers the component as `VueMarkdown`:
@@ -67,8 +91,8 @@ Load the ESM files through an [import map](https://developer.mozilla.org/docs/We
   {
     "imports": {
       "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
-      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1/dist/markdown.es.js",
-      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@1/dist/index.es.js"
+      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@2/dist/index.es.js",
+      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@2/dist/index.es.js"
     }
   }
 </script>
@@ -82,8 +106,8 @@ Load the ESM files through an [import map](https://developer.mozilla.org/docs/We
   {
     "imports": {
       "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
-      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@1/dist/markdown.es.js",
-      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@1/dist/index.es.js"
+      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@2/dist/index.es.js",
+      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@2/dist/index.es.js"
     }
   }
 </script>

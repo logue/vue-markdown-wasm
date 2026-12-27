@@ -24,7 +24,6 @@ description: Markdown の構文を切り替える ParseFlags と、定義済み�
 | `LATEX_MATH_SPANS`            | `$` と `$$` で囲んだ LaTeX 数式を有効にします。                            |
 | `WIKI_LINKS`                  | Wiki リンクを有効にします。                                                |
 | `UNDERLINE`                   | 下線を有効にします。`_` は強調として扱われなくなります。                   |
-| `HARD_SOFT_BREAKS`            | すべてのソフト改行をハード改行として扱います。                             |
 
 ## 組み合わせ
 

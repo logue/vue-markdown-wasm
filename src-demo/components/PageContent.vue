@@ -33,8 +33,7 @@
     { name: 'TABLES', help: 'Enable tables extension.' },
     { name: 'TASK_LISTS', help: 'Enable task list extension.' },
     { name: 'WIKI_LINKS', help: 'Enable wiki links extension.' },
-    { name: 'UNDERLINE', help: "Enable underline extension (disables '_' for emphasis)" },
-    { name: 'HARD_SOFT_BREAKS', help: 'Force all soft breaks to act as hard breaks.' }
+    { name: 'UNDERLINE', help: "Enable underline extension (disables '_' for emphasis)" }
   ] as const;
 
   /** Sets of flags. */
