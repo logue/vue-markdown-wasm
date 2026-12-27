@@ -1,0 +1,115 @@
+---
+description: vue-markdown-wasm のインストール、Markdown の表示、グローバル登録の方法を説明します。
+---
+
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# はじめかた
+
+## インストール
+
+コンポーネントと `@logue/markdown-wasm` をあわせてインストールします。
+
+<PackageManagerTabs command="install vue-markdown-wasm @logue/markdown-wasm" />
+
+## 最小構成の例
+
+```vue
+<script lang="ts" setup>
+  import { ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
+
+  const source = ref('# Hello\n\nThis is **Markdown**.');
+</script>
+
+<template>
+  <vue-markdown v-model="source" />
+</template>
+```
+
+HTML は `<article class="vue-markdown">` 要素の中に表示されます。スタイルは含まれていないので、必要に応じて [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) などのスタイルシートを使ってください。
+
+## グローバル登録
+
+パッケージの `install` 関数を使うと、コンポーネントが `VueMarkdown` として登録されます。
+
+```ts
+import { createApp } from 'vue';
+import { install as VueMarkdown } from 'vue-markdown-wasm';
+
+import App from './App.vue';
+
+createApp(App).use(VueMarkdown).mount('#app');
+```
+
+## パッケージのエクスポート
+
+| エクスポート             | 説明                                                                     |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `default`                | Vue コンポーネント                                                       |
+| `install`                | コンポーネントをグローバル登録する Vue プラグイン関数                    |
+| `MarkdownOutput`         | 生成された出力の型(`Uint8Array \| string \| null`)                       |
+| `Meta`                   | パッケージのバージョンとビルド日時                                       |
+| `vue-markdown-wasm/nuxt` | Nuxt プラグイン。[サーバーサイドレンダリング](./ssr)を参照してください。 |
+| `vue-markdown-wasm/umd`  | CommonJS / AMD ローダー向けの UMD ビルド                                 |
+
+## CDN から使う
+
+[import map](https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Elements/script/type/importmap) を使って ESM ファイルを読み込みます。
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1/dist/markdown.es.js",
+      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@1/dist/index.es.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
+      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@1/dist/markdown.es.js",
+      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@1/dist/index.es.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+</Tabs>
+
+続いて、アプリにコンポーネントを登録します。
+
+```html
+<div id="app">
+  <vue-markdown v-model="source"></vue-markdown>
+</div>
+
+<script type="module">
+  import { createApp, ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
+
+  createApp({
+    components: { VueMarkdown },
+    setup: () => ({ source: ref('# Hello') })
+  }).mount('#app');
+</script>
+```
+
+:::info
+`*.umd.js` は CommonJS / AMD ローダー向けのビルドで、通常の `<script>` タグでは読み込めません。
+:::

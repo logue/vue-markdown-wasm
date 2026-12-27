@@ -1,58 +1,46 @@
+import { ParseFlags, type ParseOptions, parse, ready } from '@logue/markdown-wasm';
 import {
-  ParseFlags,
-  type ParseFlagsType,
-  type ParseOptions,
-  parse,
-  ready,
-} from '@logue/markdown-wasm';
-import {
+  type App,
   defineComponent,
+  h,
   nextTick,
   onMounted,
   type PropType,
   type Ref,
   ref,
-  watch,
-} from 'vue-demi';
+  watch
+} from 'vue';
 
-// Helpers
-import h from '@/helpers/h-demi';
-import { Meta } from '@/types/Meta';
-
-// Types
+/** Output of the Markdown parser. `Uint8Array` when the `bytes` prop is set. */
 export type MarkdownOutput = Uint8Array | string | null;
 
 /** Vue Markdown Component */
 const VueMarkdown = defineComponent({
   /** Component Name */
   name: 'VueMarkdown',
-  /** Model Definition */
-  model: {
-    prop: 'modelValue',
-  },
   /** Props Definition */
   props: {
     /** Model value */
     modelValue: {
       type: String as PropType<string | Uint8Array>,
-      default: '',
+      default: ''
     },
     /**
      * HTML tag to be used for the wrapper element.
      */
     tag: {
       type: String,
-      default: 'article',
+      default: 'article'
     },
-    /** Customize parsing behavior with flags */
+    /** Customize parsing behavior with flags. Combine `ParseFlags` with `|`. */
     parseFlags: {
-      type: Number as PropType<ParseFlagsType>,
-      default: ParseFlags.DEFAULT,
+      type: Number as PropType<number>,
+      default: ParseFlags.DEFAULT
     },
     /** Select the output format (HTML or XHTML). */
     format: {
       type: String as PropType<'html' | 'xhtml'>,
-      default: 'xhtml',
+      default: 'xhtml'
     },
     /**
      * bytes=true causes parse() to return the result as a Uint8Array instead of a string.
@@ -66,12 +54,12 @@ const VueMarkdown = defineComponent({
      */
     bytes: {
       type: Boolean,
-      default: false,
+      default: false
     },
     /** Allow "javascript:" URIs in links */
     allowJsUri: {
       type: Boolean,
-      default: false,
+      default: false
     },
     /**
      * Optional callback function that is called for each code block.
@@ -87,29 +75,27 @@ const VueMarkdown = defineComponent({
      * calls and data to be bridged between WASM and JS on every invocation.
      */
     onCodeBlock: {
-      type: Function as PropType<
-        (langname: string, body: string | Uint8Array) => MarkdownOutput
-      >,
+      type: Function as PropType<(langname: string, body: string | Uint8Array) => MarkdownOutput>
     },
     /** Enable debug logging (default: false) */
     debug: {
       type: Boolean,
-      default: false,
+      default: false
     },
     /** Output special characters as HTML entity references */
     verbatimEntities: {
       type: Boolean,
-      default: true,
+      default: true
     },
     /** Disable anchor tags in headlines (default: false) */
     disableHeadlineAnchors: {
       type: Boolean,
-      default: false,
-    },
+      default: false
+    }
   },
   /** Event emitters */
   emits: {
-    render: (_value: MarkdownOutput) => true,
+    render: (_value: MarkdownOutput) => true
   },
   /**
    * Component setup function
@@ -123,44 +109,6 @@ const VueMarkdown = defineComponent({
     /** Rendered HTML output */
     const html: Ref<MarkdownOutput> = ref('');
 
-    /** Render markdown */
-    watch(
-      () => props,
-      async (value) => {
-        html.value = render(value.modelValue, {
-          parseFlags: value.parseFlags,
-          xhtml: value.format === 'xhtml',
-          bytes: props.bytes,
-          allowJSURIs: value.allowJsUri,
-          onCodeBlock: value.onCodeBlock ?? undefined,
-          debug: value.debug,
-          verbatimEntities: value.verbatimEntities,
-          disableHeadlineAnchors: value.disableHeadlineAnchors,
-        });
-        await nextTick();
-      },
-      {
-        deep: true,
-      },
-    );
-
-    // SSR support: Only call ready() on client-side
-    onMounted(async () => {
-      if (globalThis.window !== undefined) {
-        await ready();
-        html.value = render(props.modelValue, {
-          parseFlags: props.parseFlags,
-          xhtml: props.format === 'xhtml',
-          bytes: props.bytes,
-          allowJSURIs: props.allowJsUri,
-          onCodeBlock: props.onCodeBlock ?? undefined,
-          debug: props.debug,
-          verbatimEntities: props.verbatimEntities,
-          disableHeadlineAnchors: props.disableHeadlineAnchors,
-        });
-      }
-    });
-
     /**
      * Converts markdown source to HTML.
      *
@@ -168,56 +116,79 @@ const VueMarkdown = defineComponent({
      * @param options - markdown-wasm parse options configuration.
      * @returns Rendered HTML output or null.
      */
-    const render = (
-      source: string | Uint8Array,
-      options: ParseOptions,
-    ): MarkdownOutput => {
+    const render = (source: string | Uint8Array, options: ParseOptions): MarkdownOutput => {
       // SSR support: Return empty string on server-side
-      if (globalThis.window === undefined) {
+      if (typeof window === 'undefined') {
         return '';
       }
 
-      const ret = parse(source, options);
-      context.emit('render', ret);
-      return ret;
+      const output = parse(source, options);
+      context.emit('render', output);
+      return output;
     };
 
+    /** Render the current model value with the current props */
+    const update = (): void => {
+      html.value = render(props.modelValue, {
+        parseFlags: props.parseFlags,
+        xhtml: props.format === 'xhtml',
+        bytes: props.bytes,
+        allowJSURIs: props.allowJsUri,
+        onCodeBlock: props.onCodeBlock,
+        debug: props.debug,
+        verbatimEntities: props.verbatimEntities,
+        disableHeadlineAnchors: props.disableHeadlineAnchors
+      });
+    };
+
+    watch(
+      () => props,
+      async () => {
+        update();
+        await nextTick();
+      },
+      { deep: true }
+    );
+
+    // SSR support: `onMounted` only runs on the client, so WebAssembly is never loaded on the server.
+    onMounted(async () => {
+      await ready();
+      update();
+    });
+
     context.expose({
-      render,
+      render
     });
 
     return {
       placeholder,
-      html,
+      html
     };
   },
   render() {
     // <template>
     //   <article ref="placeholder" class="vue-markdown" v-html="html" />
     // </template>
-    const htmlValue =
-      this.html instanceof Uint8Array
-        ? new TextDecoder().decode(this.html)
-        : typeof this.html === 'string'
-          ? this.html
-          : '';
+    const innerHTML =
+      this.html instanceof Uint8Array ? new TextDecoder().decode(this.html) : (this.html ?? '');
 
     return h(this.$props.tag, {
       ref: 'placeholder',
       class: 'vue-markdown',
-      innerHTML: htmlValue,
+      innerHTML
     });
-  },
+  }
 });
 
 /**
- * Plugin installation function for Vue applications
- * @param app - Vue application instance
+ * Vue plugin install function that registers the VueMarkdown component globally.
+ *
+ * @param app - Vue application instance.
  */
-const installVueMarkdown = (app: {
-  component: (name: string, component: unknown) => void;
-}): void => {
+const installVueMarkdown = (app: App): void => {
   app.component('VueMarkdown', VueMarkdown);
 };
 
-export { installVueMarkdown as install, Meta, VueMarkdown as default };
+export { VueMarkdown as default, installVueMarkdown as install };
+
+export { Meta } from '@/types/Meta';

@@ -1,0 +1,115 @@
+---
+description: 安装 vue-markdown-wasm、渲染 Markdown，以及全局注册组件。
+---
+
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# 快速开始
+
+## 安装
+
+将组件与 `@logue/markdown-wasm` 一起安装：
+
+<PackageManagerTabs command="install vue-markdown-wasm @logue/markdown-wasm" />
+
+## 最简示例
+
+```vue
+<script lang="ts" setup>
+  import { ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
+
+  const source = ref('# Hello\n\nThis is **Markdown**.');
+</script>
+
+<template>
+  <vue-markdown v-model="source" />
+</template>
+```
+
+HTML 会渲染在 `<article class="vue-markdown">` 元素中。组件不包含任何样式，如有需要，请使用 [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) 等样式表。
+
+## 全局注册
+
+包中导出的 `install` 函数会将组件注册为 `VueMarkdown`：
+
+```ts
+import { createApp } from 'vue';
+import { install as VueMarkdown } from 'vue-markdown-wasm';
+
+import App from './App.vue';
+
+createApp(App).use(VueMarkdown).mount('#app');
+```
+
+## 包的导出
+
+| 导出                     | 说明                                             |
+| ------------------------ | ------------------------------------------------ |
+| `default`                | Vue 组件                                         |
+| `install`                | 全局注册组件的 Vue 插件函数                      |
+| `MarkdownOutput`         | 生成的输出的类型：`Uint8Array \| string \| null` |
+| `Meta`                   | 包的版本号和构建日期                             |
+| `vue-markdown-wasm/nuxt` | Nuxt 插件。请参阅[服务端渲染](./ssr)。           |
+| `vue-markdown-wasm/umd`  | 用于 CommonJS / AMD 加载器的 UMD 构建            |
+
+## 通过 CDN 使用
+
+通过 [import map](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/script/type/importmap) 加载 ESM 文件：
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1/dist/markdown.es.js",
+      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@1/dist/index.es.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
+      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@1/dist/markdown.es.js",
+      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@1/dist/index.es.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+</Tabs>
+
+然后在应用中注册组件：
+
+```html
+<div id="app">
+  <vue-markdown v-model="source"></vue-markdown>
+</div>
+
+<script type="module">
+  import { createApp, ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
+
+  createApp({
+    components: { VueMarkdown },
+    setup: () => ({ source: ref('# Hello') })
+  }).mount('#app');
+</script>
+```
+
+:::info
+`*.umd.js` 是面向 CommonJS / AMD 加载器的构建，无法通过普通的 `<script>` 标签加载。
+:::

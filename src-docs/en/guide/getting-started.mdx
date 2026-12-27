@@ -1,0 +1,115 @@
+---
+description: Install vue-markdown-wasm, render Markdown, and register the component globally.
+---
+
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
+import { CdnLabel } from '../../components/CdnLabel.tsx';
+
+# Getting Started
+
+## Installation
+
+Install the component together with `@logue/markdown-wasm`:
+
+<PackageManagerTabs command="install vue-markdown-wasm @logue/markdown-wasm" />
+
+## Minimal example
+
+```vue
+<script lang="ts" setup>
+  import { ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
+
+  const source = ref('# Hello\n\nThis is **Markdown**.');
+</script>
+
+<template>
+  <vue-markdown v-model="source" />
+</template>
+```
+
+The HTML is rendered inside an `<article class="vue-markdown">` element. The component does not include any styles; use a stylesheet such as [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) if you need one.
+
+## Global registration
+
+The package exports an `install` function that registers the component as `VueMarkdown`:
+
+```ts
+import { createApp } from 'vue';
+import { install as VueMarkdown } from 'vue-markdown-wasm';
+
+import App from './App.vue';
+
+createApp(App).use(VueMarkdown).mount('#app');
+```
+
+## Package exports
+
+| Export                   | Description                                                   |
+| ------------------------ | ------------------------------------------------------------- |
+| `default`                | The Vue component.                                            |
+| `install`                | Vue plugin function that registers the component globally.    |
+| `MarkdownOutput`         | Type of the generated output: `Uint8Array \| string \| null`. |
+| `Meta`                   | Package version and build date.                               |
+| `vue-markdown-wasm/nuxt` | Nuxt plugin. See [Server-Side Rendering](./ssr).              |
+| `vue-markdown-wasm/umd`  | UMD build for CommonJS / AMD loaders.                         |
+
+## Using from a CDN
+
+Load the ESM files through an [import map](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/script/type/importmap):
+
+<Tabs groupId="cdn">
+<Tab label={<CdnLabel name="jsdelivr" />} value="jsdelivr">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1/dist/markdown.es.js",
+      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@1/dist/index.es.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+<Tab label={<CdnLabel name="unpkg" />} value="unpkg">
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
+      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@1/dist/markdown.es.js",
+      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@1/dist/index.es.js"
+    }
+  }
+</script>
+```
+
+</Tab>
+</Tabs>
+
+Then register the component in your app:
+
+```html
+<div id="app">
+  <vue-markdown v-model="source"></vue-markdown>
+</div>
+
+<script type="module">
+  import { createApp, ref } from 'vue';
+  import VueMarkdown from 'vue-markdown-wasm';
+
+  createApp({
+    components: { VueMarkdown },
+    setup: () => ({ source: ref('# Hello') })
+  }).mount('#app');
+</script>
+```
+
+:::info
+The `*.umd.js` build is for CommonJS / AMD loaders and cannot be loaded with a plain `<script>` tag.
+:::

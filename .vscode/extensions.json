@@ -1,13 +1,9 @@
 {
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
-    "johnsoncodehk.vscode-typescript-web",
-    "stylelint.vscode-stylelint",
-    "Vue.volar"
-  ],
+  "recommendations": ["EditorConfig.EditorConfig", "rstack.rstack", "esbenp.prettier-vscode"],
   "unwantedRecommendations": [
-    "Vue.vscode-typescript-vue-plugin",
-    "octref.vetur"
+    "biomejs.biome",
+    "rstack.rslint",
+    "rstack.rstest",
+    "dbaeumer.vscode-eslint"
   ]
 }

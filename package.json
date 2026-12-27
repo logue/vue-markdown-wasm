@@ -1,131 +1,136 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "vue-markdown-wasm",
-  "description": "markdown-wasm for vue 2 & 3",
   "version": "1.2.0",
-  "license": "MIT",
-  "type": "module",
+  "description": "markdown-wasm component for Vue 3.",
   "keywords": [
     "vue",
     "vue-markdown",
     "markdown",
     "markdown-wasm",
-    "vue2",
     "vue3",
     "vue-component",
     "nuxt",
     "ssr",
     "server-side-rendering"
   ],
+  "homepage": "https://github.com/logue/vue-markdown-wasm",
+  "bugs": {
+    "url": "https://github.com/logue/vue-markdown-wasm/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/logue/vue-markdown-wasm.git"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/logue"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/logue"
+    }
+  ],
+  "license": "MIT",
   "author": {
     "name": "Logue",
     "email": "logue@hotmail.co.jp",
     "url": "https://logue.dev/"
   },
-  "homepage": "https://github.com/logue/vue-markdown-wasm",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/logue/vue-markdown-wasm.git"
-  },
-  "bugs": {
-    "url": "https://github.com/logue/vue-markdown-wasm/issues"
-  },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
+  "sideEffects": false,
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "default": "./dist/index.es.js"
     },
-    "./umd": {
-      "default": "./dist/index.umd.js"
-    },
     "./nuxt": {
-      "import": "./dist/nuxt.js",
       "types": "./dist/nuxt.d.ts",
-      "default": "./dist/nuxt.js"
+      "import": "./dist/nuxt.es.js",
+      "default": "./dist/nuxt.es.js"
+    },
+    "./umd": {
+      "import": "./dist/index.umd.js",
+      "default": "./dist/index.umd.js"
     },
     "./package.json": "./package.json"
   },
-  "sideEffects": false,
-  "packageManager": "pnpm@11.24.0",
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "dev": "rslib --watch",
-    "dev:docs": "rsbuild",
-    "lint": "run-s lint:*",
-    "lint:rslint": "rslint .",
-    "lint:biome": "biome check --write",
-    "type-check": "vue-tsc --noEmit -p tsconfig.rslib.json && vue-tsc --noEmit -p tsconfig.rsbuild.json && vue-tsc --noEmit -p tsconfig.rstest.json",
-    "build": "rslib build",
-    "build:docs": "rsbuild build",
-    "preview": "rsbuild preview",
-    "test": "rstest",
-    "test:watch": "rstest --watch",
-    "clean": "rimraf dist docs",
-    "clean:hard": "rimraf dist node_modules/.tmp node_modules/.cache",
-    "version": "auto-changelog -p && git add CHANGELOG.md"
+    "dev": "rs dev --open",
+    "dev:docs": "pnpm run build:demo && rs doc",
+    "lint": "run-s 'lint:*' --",
+    "lint:annealer": "anyl --write .",
+    "lint:rslint": "rs lint . --fix",
+    "lint:prettier": "rs fmt .",
+    "test": "rs test",
+    "test:watch": "rs test --watch",
+    "clean": "rimraf dist docs src-docs/public/demo",
+    "clean:hard": "rimraf .rstack/cache .rstack/.rsdoctor demo dist docs node_modules/.tmp node_modules/.cache",
+    "build": "run-p type-check \"build-only {@}\" --",
+    "build:demo": "rs build",
+    "build:docs": "run-s build:demo build:rspress",
+    "build:rspress": "rs doc build",
+    "preview": "rs preview",
+    "preview:docs": "rs doc preview",
+    "analyze": "cross-env RSDOCTOR=true rs lib",
+    "build-only": "rs lib",
+    "type-check": "vize check --tsconfig tsconfig.rslib.json",
+    "version": "auto-changelog -p --commit-limit false && git add CHANGELOG.md",
+    "skills:install": "pnpm dlx skills@1.11.0 install --frozen-lockfile",
+    "skills:check": "pnpm dlx skills@1.11.0 check",
+    "skills:update": "pnpm dlx skills@1.11.0 update -p",
+    "prepare": "rs hooks"
   },
-  "dependencies": {
-    "vue-demi": "latest"
+  "devDependencies": {
+    "@c60/rspress": "^0.3.0",
+    "@carbon/icons": "^11.94.0",
+    "@carbon/styles": "^1.122.0",
+    "@carbon/type": "^11.73.0",
+    "@carbon/web-components": "^2.70.0",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/lang-vue": "^0.1.3",
+    "@logue/markdown-wasm": "^1.6.3",
+    "@rsbuild/plugin-node-polyfill": "^1.4.6",
+    "@rsbuild/plugin-sass": "^2.1.1",
+    "@rsbuild/plugin-type-check": "^2.0.0",
+    "@rsbuild/plugin-vue": "^2.0.1",
+    "@rsdoctor/agent-cli": "^0.1.2",
+    "@rsdoctor/core": "^2.0.5",
+    "@rspress/core": "^2.2.1",
+    "@tsconfig/node-lts": "^26.0.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vue-devtools-rstack/rsbuild": "^0.1.0",
+    "@vue/compiler-sfc": "^3.5.48",
+    "@vue/test-utils": "^2.6.0",
+    "annealer": "^0.4.2",
+    "codemirror": "^6.0.2",
+    "cross-env": "^10.1.0",
+    "eslint-config-prettier": "^10.2.0",
+    "happy-dom": "^21.0.4",
+    "npm-run-all2": "^9.1.0",
+    "prettier-plugin-yaml": "^1.4.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rimraf": "^6.1.6",
+    "rstack": "^0.10.3",
+    "taze": "^21.4.0",
+    "typescript": "^7.1.2",
+    "vize": "^0.935.0",
+    "vue": "^3.5.48",
+    "vue-codemirror6": "^1.9.1"
   },
   "peerDependencies": {
     "@logue/markdown-wasm": ">=1.6.1",
-    "@vue/composition-api": "^1.7.2",
-    "vue": "^2.0.0 || >=3.0.0"
+    "vue": "^3.5.0"
   },
-  "peerDependenciesMeta": {
-    "@vue/composition-api": {
-      "optional": true
-    }
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.5.11",
-    "@codemirror/lang-markdown": "^6.5.2",
-    "@microsoft/api-extractor": "^7.59.0",
-    "@rsbuild/core": "^2.2.1",
-    "@rsbuild/plugin-node-polyfill": "^1.4.6",
-    "@rsbuild/plugin-type-check": "^1.6.0",
-    "@rsbuild/plugin-vue": "^2.0.1",
-    "@rslib/core": "^0.23.2",
-    "@rslint/core": "^0.8.2",
-    "@rstest/adapter-rsbuild": "^0.11.10",
-    "@rstest/adapter-rslib": "^0.11.10",
-    "@rstest/core": "^0.11.10",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^7.0.1",
-    "@testing-library/vue": "^8.1.0",
-    "@tsconfig/node-lts": "^24.0.1",
-    "@types/node": "^26.4.0",
-    "@vue-devtools-rstack/rsbuild": "^0.1.0",
-    "@vue/compiler-sfc": "^3.5.42",
-    "@vue/test-utils": "^2.5.0",
-    "@vue/tsconfig": "^0.9.1",
-    "@vueuse/core": "^14.4.0",
-    "bootstrap": "^5.3.8",
-    "github-markdown-css": "^5.9.0",
-    "happy-dom": "^20.12.0",
-    "npm-run-all2": "^9.0.3",
-    "rimraf": "^6.1.3",
-    "typescript": "7.0.2",
-    "vue": "^3.5.42",
-    "vue-codemirror6": "^1.6.2",
-    "vue-tsc": "^3.3.11"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
-  },
-  "lint-staged": {
-    "*.{js,ts,json,yaml,yml,vue,htm,html,md}": "eslint --fix --cache",
-    "*": "prettier -w -u"
-  },
-  "resolutions": {
-    "lodash": ">=4.18.1",
-    "rollup": ">=4.60.2"
-  }
+  "packageManager": "pnpm@12.30.1"
 }
