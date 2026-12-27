@@ -226,8 +226,8 @@ snapshots:
 					"version": "0.1.3",
 				},
 				"@logue/markdown-wasm": {
-					"specifier": "^1.6.3",
-					"version": "1.6.3",
+					"specifier": "^2.0.0",
+					"version": "2.0.0",
 				},
 				"@rsbuild/plugin-node-polyfill": {
 					"specifier": "^1.4.6",
@@ -1718,8 +1718,8 @@ snapshots:
 			},
 		},
 
-		"@logue/markdown-wasm@1.6.3": {
-			"integrity": "sha512-CUfDg+tcAJsPC8Ld2GGAZdj8fwurdhuJKn1bMDUnGW507M8CHAh1/BqK+33zQ3SRojxPg2FK2rRWSW7H+oHGYw==",
+		"@logue/markdown-wasm@2.0.0": {
+			"integrity": "sha512-dU2mjz7BSv31gyXXkxdF4W34KDtJ5OKfGITL70NgIzFWN1o/8tZcn83H7C019Ce/23Ps3DJTKxvvxT359p7+Ww==",
 			"engines": {"node": ">=22.18.0"},
 			"hasBin": true,
 			"dependencies": {

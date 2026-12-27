@@ -31,6 +31,30 @@ import { CdnLabel } from '../../components/CdnLabel.tsx';
 
 HTML は `<article class="vue-markdown">` 要素の中に表示されます。スタイルは含まれていないので、必要に応じて [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) などのスタイルシートを使ってください。
 
+## バンドラー
+
+markdown-wasm の WebAssembly バイナリは独立したファイルです。Rspack、Rsbuild、webpack 5、Vite 8 以降では、追加の設定なしで出力されます。Vite 7 以前はサポートしていません。
+
+たとえば [Rstack](https://rstack.rs/) で Vue アプリケーションをビルドする場合、必要なのは Vue プラグインだけです。
+
+<PackageManagerTabs command="install -D rstack @rsbuild/plugin-vue" />
+
+```ts filename="rstack.config.ts"
+import { pluginVue } from '@rsbuild/plugin-vue';
+import { define } from 'rstack';
+
+define.app({
+  plugins: [pluginVue()],
+  source: {
+    entry: {
+      index: './src/index.ts'
+    }
+  }
+});
+```
+
+Content Security Policy を設定しているサイトでは、`script-src` に `'wasm-unsafe-eval'` を含める必要があります。詳しくは markdown-wasm の[バンドルの説明](https://logue.dev/markdown-wasm/ja/guide/bundling)を参照してください。
+
 ## グローバル登録
 
 パッケージの `install` 関数を使うと、コンポーネントが `VueMarkdown` として登録されます。
@@ -67,8 +91,8 @@ createApp(App).use(VueMarkdown).mount('#app');
   {
     "imports": {
       "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
-      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@1/dist/markdown.es.js",
-      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@1/dist/index.es.js"
+      "@logue/markdown-wasm": "https://cdn.jsdelivr.net/npm/@logue/markdown-wasm@2/dist/index.es.js",
+      "vue-markdown-wasm": "https://cdn.jsdelivr.net/npm/vue-markdown-wasm@2/dist/index.es.js"
     }
   }
 </script>
@@ -82,8 +106,8 @@ createApp(App).use(VueMarkdown).mount('#app');
   {
     "imports": {
       "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
-      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@1/dist/markdown.es.js",
-      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@1/dist/index.es.js"
+      "@logue/markdown-wasm": "https://unpkg.com/@logue/markdown-wasm@2/dist/index.es.js",
+      "vue-markdown-wasm": "https://unpkg.com/vue-markdown-wasm@2/dist/index.es.js"
     }
   }
 </script>

@@ -1,18 +1,31 @@
-import { ParseFlags, type ParseOptions, parse, ready } from '@logue/markdown-wasm';
 import {
-  type App,
-  defineComponent,
-  h,
-  nextTick,
-  onMounted,
-  type PropType,
-  type Ref,
-  ref,
-  watch
-} from 'vue';
+  type MarkdownOutput,
+  ParseFlags,
+  type ParseOptions,
+  parse,
+  ready
+} from '@logue/markdown-wasm';
+import { type App, defineComponent, h, onMounted, type PropType, type Ref, ref, watch } from 'vue';
 
-/** Output of the Markdown parser. `Uint8Array` when the `bytes` prop is set. */
-export type MarkdownOutput = Uint8Array | string | null;
+/** Pending or finished initialization of markdown-wasm, shared by all components. */
+let initialization: Promise<unknown> | undefined;
+
+/**
+ * Initialize markdown-wasm once per page.
+ *
+ * Every `ready()` call instantiates the WebAssembly module again and replaces the instance
+ * in use, so components must not call it on their own.
+ */
+const initialize = async (): Promise<void> => {
+  initialization ??= ready();
+  try {
+    await initialization;
+  } catch (error) {
+    // Let the next component retry, for example after a network error.
+    initialization = undefined;
+    throw error;
+  }
+};
 
 /** Vue Markdown Component */
 const VueMarkdown = defineComponent({
@@ -62,13 +75,13 @@ const VueMarkdown = defineComponent({
       default: false
     },
     /**
-     * Optional callback function that is called for each code block.
+     * Optional callback function that is called for each code block to replace its contents.
      * The langname parameter holds the "language tag", if any, of the block.
      *
-     * The returned value is inserted into the resulting HTML verbatim, without HTML escaping.
+     * The returned value is inserted into `<pre><code>` verbatim, without HTML escaping.
      * Therefore, you should take care of properly escaping any special HTML characters.
      *
-     * If the function returns null or undefined, or an exception occurs, the body will be
+     * If the function returns null or an empty string, or an exception occurs, the body will be
      * included as-is after going through HTML escaping.
      *
      * Note that using this callback has an adverse impact on performance as it causes
@@ -107,7 +120,9 @@ const VueMarkdown = defineComponent({
     /** DOM element reference */
     const placeholder: Ref<HTMLElement | undefined> = ref();
     /** Rendered HTML output */
-    const html: Ref<MarkdownOutput> = ref('');
+    const html: Ref<string> = ref('');
+    /** Whether `parse()` can be called */
+    let initialized = false;
 
     /**
      * Converts markdown source to HTML.
@@ -122,14 +137,15 @@ const VueMarkdown = defineComponent({
         return '';
       }
 
-      const output = parse(source, options);
+      // eslint-disable-next-line unicorn/no-null -- `MarkdownOutput` uses `null` for no output.
+      const output = parse(source, options) ?? null;
       context.emit('render', output);
       return output;
     };
 
     /** Render the current model value with the current props */
     const update = (): void => {
-      html.value = render(props.modelValue, {
+      const output = render(props.modelValue, {
         parseFlags: props.parseFlags,
         xhtml: props.format === 'xhtml',
         bytes: props.bytes,
@@ -139,20 +155,25 @@ const VueMarkdown = defineComponent({
         verbatimEntities: props.verbatimEntities,
         disableHeadlineAnchors: props.disableHeadlineAnchors
       });
+      // Decode right away: a `Uint8Array` is only valid until the next `parse()` of any component.
+      html.value = output instanceof Uint8Array ? new TextDecoder().decode(output) : (output ?? '');
     };
 
     watch(
       () => props,
-      async () => {
-        update();
-        await nextTick();
+      () => {
+        // Changes made before that are picked up by the first rendering.
+        if (initialized) {
+          update();
+        }
       },
       { deep: true }
     );
 
     // SSR support: `onMounted` only runs on the client, so WebAssembly is never loaded on the server.
     onMounted(async () => {
-      await ready();
+      await initialize();
+      initialized = true;
       update();
     });
 
@@ -169,13 +190,10 @@ const VueMarkdown = defineComponent({
     // <template>
     //   <article ref="placeholder" class="vue-markdown" v-html="html" />
     // </template>
-    const innerHTML =
-      this.html instanceof Uint8Array ? new TextDecoder().decode(this.html) : (this.html ?? '');
-
     return h(this.$props.tag, {
       ref: 'placeholder',
       class: 'vue-markdown',
-      innerHTML
+      innerHTML: this.html
     });
   }
 });
@@ -192,3 +210,4 @@ const installVueMarkdown = (app: App): void => {
 export { VueMarkdown as default, installVueMarkdown as install };
 
 export { Meta } from '@/types/Meta';
+export type { MarkdownOutput } from '@logue/markdown-wasm';

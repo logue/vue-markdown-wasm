@@ -86,4 +86,54 @@ describe('VueMarkdown', () => {
     expect(rootOf(wrapper).innerHTML).toBe('<p>bytes</p>');
     wrapper.unmount();
   });
+
+  it('renders nothing when the parser returns no output', async () => {
+    rs.mocked(parse).mockReturnValueOnce(undefined);
+    const wrapper = mount(VueMarkdown);
+    await flushPromises();
+    expect(rootOf(wrapper).innerHTML).toBe('');
+    // eslint-disable-next-line unicorn/no-null -- `MarkdownOutput` uses `null` for no output.
+    expect(wrapper.emitted('render')).toEqual([[null]]);
+    wrapper.unmount();
+  });
+});
+
+describe('initialization', () => {
+  /** Component with its own, not yet initialized, module state, and the parser mock it uses. */
+  const importFresh = async () => {
+    rs.resetModules();
+    const { ready } = await import('@logue/markdown-wasm');
+    const { default: component } = await import('@/index');
+    return { component, ready: rs.mocked(ready) };
+  };
+
+  it('initializes WebAssembly once for all components', async () => {
+    const { component, ready } = await importFresh();
+    const wrappers = [mount(component), mount(component)];
+    await flushPromises();
+    wrappers.push(mount(component));
+    await flushPromises();
+    expect(ready).toHaveBeenCalledTimes(1);
+    for (const wrapper of wrappers) wrapper.unmount();
+  });
+
+  it('does not parse before WebAssembly is ready', async () => {
+    const { component, ready } = await importFresh();
+    let finish: (() => void) | undefined;
+    ready.mockReturnValueOnce(
+      new Promise(resolve => {
+        finish = () => {
+          resolve({} as Awaited<ReturnType<typeof ready>>);
+        };
+      })
+    );
+    const wrapper = mount(component, { props: { modelValue: 'before' } });
+    await wrapper.setProps({ modelValue: 'after' });
+    expect(wrapper.emitted('render')).toBeUndefined();
+
+    finish?.();
+    await flushPromises();
+    expect(wrapper.emitted('render')).toEqual([['<p>after</p>']]);
+    wrapper.unmount();
+  });
 });

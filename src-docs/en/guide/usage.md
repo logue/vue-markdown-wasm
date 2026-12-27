@@ -25,25 +25,18 @@ Combine [`ParseFlags`](../api/parse-flags) with `|` and pass them to `parse-flag
 
 ## Customizing code blocks
 
-`on-code-block` is called for each code block. The returned string is inserted into the HTML **without escaping**. Return `null` to use the default output:
+`on-code-block` is called for each code block with the language and the code. The returned string replaces the contents of `<pre><code>` **without escaping**, so escape any part of the code that you return yourself. Return `null` to use the default output. This example uses [highlight.js](https://highlightjs.org/):
 
 ````vue
 <script lang="ts" setup>
+  import hljs from 'highlight.js/lib/common';
   import { ref } from 'vue';
   import VueMarkdown from 'vue-markdown-wasm';
 
-  const source = ref('```mermaid\ngraph TD; A-->B;\n```');
+  const source = ref('```js\nconst answer = 42;\n```');
 
-  const escapeHtml = (text: string): string =>
-    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-
-  const onCodeBlock = (language: string, body: string | Uint8Array): string | null => {
-    if (language !== 'mermaid') {
-      return null;
-    }
-    const text = typeof body === 'string' ? body : new TextDecoder().decode(body);
-    return `<div class="mermaid">${escapeHtml(text)}</div>`;
-  };
+  const onCodeBlock = (language: string, body: string | Uint8Array): string | null =>
+    hljs.getLanguage(language) ? hljs.highlight(String(body), { language }).value : null;
 </script>
 
 <template>

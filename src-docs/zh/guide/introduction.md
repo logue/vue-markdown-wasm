@@ -16,11 +16,12 @@ description: 介绍 vue-markdown-wasm 是什么、支持哪些环境以及提供
 
 ## 运行环境
 
-| 环境          | 版本                             |
-| ------------- | -------------------------------- |
-| Vue           | `^3.5.0`                         |
-| markdown-wasm | `@logue/markdown-wasm` `>=1.6.1` |
-| 输出格式      | ESM（默认）和 UMD 构建           |
+| 环境           | 版本                            |
+| -------------- | ------------------------------- |
+| Vue            | `^3.5.0`                        |
+| markdown-wasm  | `@logue/markdown-wasm` `^2.0.0` |
+| Vite（如使用） | `>=8.0.0`                       |
+| 输出格式       | ESM（默认）和 UMD 构建          |
 
 `vue` 和 `@logue/markdown-wasm` 是 peer dependencies。
 

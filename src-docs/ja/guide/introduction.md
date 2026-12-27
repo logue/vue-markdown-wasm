@@ -16,11 +16,12 @@ description: vue-markdown-wasm の概要、動作環境、提供する機能に�
 
 ## 動作環境
 
-| 環境          | バージョン                       |
-| ------------- | -------------------------------- |
-| Vue           | `^3.5.0`                         |
-| markdown-wasm | `@logue/markdown-wasm` `>=1.6.1` |
-| 出力形式      | ESM(デフォルト)と UMD ビルド     |
+| 環境               | バージョン                      |
+| ------------------ | ------------------------------- |
+| Vue                | `^3.5.0`                        |
+| markdown-wasm      | `@logue/markdown-wasm` `^2.0.0` |
+| Vite(使用する場合) | `>=8.0.0`                       |
+| 出力形式           | ESM(デフォルト)と UMD ビルド    |
 
 `vue` と `@logue/markdown-wasm` は peer dependencies です。
 
