@@ -89,7 +89,7 @@
     "prepare": "rs hooks"
   },
   "devDependencies": {
-    "@c60/rspress": "^0.3.0",
+    "@c60/rspress": "^0.4.0",
     "@carbon/icons": "^11.94.0",
     "@carbon/styles": "^1.122.0",
     "@carbon/type": "^11.73.0",
@@ -117,10 +117,10 @@
     "eslint-config-prettier": "^10.2.0",
     "happy-dom": "^21.0.4",
     "npm-run-all2": "^9.1.0",
-    "prettier-plugin-yaml": "^1.4.3",
+    "prettier-plugin-yaml": "^1.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rimraf": "^6.1.6",
+    "rimraf": "^6.1.7",
     "rstack": "^0.10.3",
     "taze": "^21.4.0",
     "typescript": "^7.1.2",
